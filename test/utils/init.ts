@@ -1,31 +1,18 @@
 import {DynamoDBClient} from '@aws-sdk/client-dynamodb'
-import AWS, {DynamoDB} from 'aws-sdk'
 import {Entity, Model, Table} from '../../src/index.js'
 
 const PORT = parseInt(process.env.DYNAMODB_PORT || '4567')
+const HOST = process.env.DYNAMODB_HOST || 'localhost'
 
 const dynamoExecutedCommandsTracer = jest.fn()
 
-const ClientV2 = new DynamoDB.DocumentClient({
-    endpoint: `http://localhost:${PORT}`,
+const Client = new DynamoDBClient({
+    endpoint: `http://${HOST}:${PORT}`,
     region: 'local',
-    sslEnabled: false,
-    credentials: new AWS.Credentials({
+    credentials: {
         accessKeyId: 'test',
         secretAccessKey: 'test',
-    }),
-    logger: {
-        log: dynamoExecutedCommandsTracer,
     },
-})
-
-const ClientV3 = new DynamoDBClient({
-    endpoint: `http://localhost:${PORT}`,
-    region: 'local',
-    credentials: new AWS.Credentials({
-        accessKeyId: 'test',
-        secretAccessKey: 'test',
-    }),
     logger: {
         debug: dynamoExecutedCommandsTracer,
         info: dynamoExecutedCommandsTracer,
@@ -33,11 +20,6 @@ const ClientV3 = new DynamoDBClient({
         error: dynamoExecutedCommandsTracer,
     },
 })
-
-const isV2 = () => process.env.DDB_CLIENT_VERSION === 'v2'
-const isV3 = () => !isV2()
-
-const Client = isV2() ? ClientV2 : ClientV3
 
 const dump = (...args) => {
     let s: string[] = []
@@ -82,4 +64,4 @@ const Match = {
     phone: /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/,
 }
 
-export {AWS, Client, Entity, Match, Model, Table, delay, dump, print, dynamoExecutedCommandsTracer, isV2, isV3}
+export {Client, Entity, Match, Model, Table, delay, dump, print, dynamoExecutedCommandsTracer}

@@ -1,7 +1,7 @@
 /*
     update-gsi-keys.ts - Test updating GSI keys
  */
-import {AWS, Client, Entity, Model, Table, print, dump, delay} from '../utils/init'
+import {Client, Entity, Model, Table, print, dump, delay} from '../utils/init'
 
 const schema = {
     format: 'onetable:1.1.0',

@@ -2,13 +2,16 @@
     SenseDeep logging database access
  */
 
-import DynamoDB from 'aws-sdk/clients/dynamodb.js'
+import {DynamoDBClient} from '@aws-sdk/client-dynamodb'
 import {Table} from 'dynamodb-onetable'
+import {Dynamo} from 'dynamodb-onetable/Dynamo'
 import Schema from './schema.js'
 
-const client = new DynamoDB.DocumentClient({
-    //  Configure your credentials here or define AWS_PROFILE.
-    region: 'us-east-1',
+const client = new Dynamo({
+    client: new DynamoDBClient({
+        //  Configure your credentials here or define AWS_PROFILE.
+        region: 'us-east-1',
+    }),
 })
 
 /*

@@ -2,7 +2,7 @@
     unique.ts - Test unique crud
  */
 import {UniqueSchema} from './schemas'
-import {Client, Entity, isV2, isV3, Model, Table} from './utils/init'
+import {Client, Entity, Model, Table} from './utils/init'
 import {OneTableError} from '../src'
 
 // jest.setTimeout(7200 * 1000)

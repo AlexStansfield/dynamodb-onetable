@@ -4,7 +4,7 @@
 
 // jest.setTimeout(7200 * 1000)
 
-import {AWS, Client, Table, print, dump, delay, Model, isV2} from './utils/init'
+import {Client, Table, print, dump, delay, Model} from './utils/init'
 
 const table = new Table({
     name: 'MarshallTestTable',
@@ -48,14 +48,6 @@ const jsonV3 = {
     },
 } as const
 
-const jsonV2 = {
-    name: 'alice',
-    registered: '2022-01-01Z',
-    profile: {
-        dob: '2000-01-01Z',
-    },
-} as const
-
 const unmarshallModel = <T>(model: Model<T>, item: any): T => {
     const json = (table as any).unmarshall(item, {})
     const obj = (model as any).transformReadItem('get', json, {}, {})
@@ -63,7 +55,7 @@ const unmarshallModel = <T>(model: Model<T>, item: any): T => {
 }
 
 test('Unmarshall model', async () => {
-    let json = isV2() ? jsonV2 : jsonV3
+    let json = jsonV3
     const obj = unmarshallModel(User, json)
     expect(obj).toEqual(
         expect.objectContaining({
@@ -74,7 +66,7 @@ test('Unmarshall model', async () => {
 })
 
 test('Unmarshall nested model', async () => {
-    let json = isV2() ? jsonV2 : jsonV3
+    let json = jsonV3
     const obj = unmarshallModel(User, json)
     expect(obj).toEqual(
         expect.objectContaining({

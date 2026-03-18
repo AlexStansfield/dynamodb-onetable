@@ -1,7 +1,7 @@
 /*
     create-destroy-table.ts
  */
-import {AWS, Client, Table, print, dump, delay} from './utils/init'
+import {Client, Table, print, dump, delay} from './utils/init'
 import {FullSchema} from './schemas'
 
 const TableName = 'CreateDestroyTable'

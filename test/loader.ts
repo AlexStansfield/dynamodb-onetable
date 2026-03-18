@@ -5,7 +5,7 @@
 // @ts-ignore
 import DataLoader from 'dataloader'
 import {DefaultSchema} from './schemas'
-import {Client, dynamoExecutedCommandsTracer, isV2, isV3, Table} from './utils/init'
+import {Client, dynamoExecutedCommandsTracer, Table} from './utils/init'
 
 const table = new Table({
     name: 'LoaderTest',
@@ -24,16 +24,11 @@ let data = [
 ]
 
 const assertBatchGetWasUsed = () => {
-    if (isV3()) {
-        expect(dynamoExecutedCommandsTracer).toHaveBeenCalledWith(
-            expect.objectContaining({
-                commandName: expect.stringMatching('BatchGetItemCommand'),
-            })
-        )
-    }
-    if (isV2()) {
-        expect(dynamoExecutedCommandsTracer).toHaveBeenCalledWith(expect.stringMatching('batchGetItem'))
-    }
+    expect(dynamoExecutedCommandsTracer).toHaveBeenCalledWith(
+        expect.objectContaining({
+            commandName: expect.stringMatching('BatchGetItemCommand'),
+        })
+    )
 }
 
 describe('Loader', () => {

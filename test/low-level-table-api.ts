@@ -1,7 +1,7 @@
 /*
    low-level-table-api.ts -
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {DefaultSchema} from './schemas'
 
 const table = new Table({
