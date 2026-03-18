@@ -1,7 +1,7 @@
 /*
     typescript-extras.ts -
  */
-import {AWS, Client, Entity, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Entity, Match, Table, print, dump, delay} from './utils/init'
 import {TenantSchema} from './schemas'
 
 //  Test these are exported from index

@@ -1,7 +1,7 @@
 /*
     misc.ts - Miscellaneous tests
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {DefaultSchema} from './schemas'
 import Dynamo from '../src/Dynamo.js'
 

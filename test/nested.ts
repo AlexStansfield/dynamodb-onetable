@@ -1,7 +1,7 @@
 /*
     nested.ts - Test nested schema
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {NestedSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

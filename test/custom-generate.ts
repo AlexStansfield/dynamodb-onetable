@@ -1,7 +1,7 @@
 /*
     crypto.ts - CRUD with crypto
  */
-import {AWS, Client, Match, Table, print, dump, delay, isV3, isV2} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {CustomGenerateSchema} from './schemas'
 
 const table = new Table({
@@ -41,12 +41,7 @@ test('Get', async () => {
 
 test('Get raw ', async () => {
     user = await User.get({id: user.id}, {hidden: true, parse: false})
-    if (isV3()) {
-        expect(user.pk.S).toMatch(/^User#/)
-    }
-    if (isV2()) {
-        expect(user.pk).toMatch(/^User#/)
-    }
+    expect(user.pk.S).toMatch(/^User#/)
 })
 
 test('Destroy Table', async () => {

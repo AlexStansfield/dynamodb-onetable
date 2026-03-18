@@ -1,7 +1,7 @@
 /*
     basic.ts - Basic create / get
  */
-import {AWS, Client, Table, print, dump} from './utils/init'
+import {Client, Table, print, dump} from './utils/init'
 
 // jest.setTimeout(7200 * 1000)
 

@@ -7,7 +7,7 @@
     Table constructor. A centralized, declarative schema stored in-table is the preferred pattern so that that table
     can be self-describing for tooling.
  */
-import {AWS, Client, Entity, Model, Table, dump, print} from './utils/init'
+import {Client, Entity, Model, Table, dump, print} from './utils/init'
 
 // send any schema because it gets modified
 const table = new Table<any>({

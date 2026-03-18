@@ -1,7 +1,7 @@
 /*
     single-key.ts - Test table with a single primary key
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {SingleKeySchema} from './schemas'
 
 const table = new Table({

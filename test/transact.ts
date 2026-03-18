@@ -2,7 +2,7 @@
     Transactions
  */
 
-import {AWS, Client, Table, print, dump, delay} from './utils/init'
+import {Client, Table, print, dump, delay} from './utils/init'
 import {DefaultSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

@@ -1,7 +1,7 @@
 /*
     pagination.ts - Test find with pagination
  */
-import {AWS, Client, Entity, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Entity, Match, Table, print, dump, delay} from './utils/init'
 import {PagedSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

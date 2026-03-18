@@ -1,7 +1,7 @@
 /*
     value-function.ts -
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 
 const table = new Table({
     name: 'ValueFunctionTestTable',

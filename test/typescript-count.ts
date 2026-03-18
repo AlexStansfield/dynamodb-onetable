@@ -1,7 +1,7 @@
 /*
     typescript-count.ts - Test *count methods
  */
-import {AWS, Client, Entity, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Entity, Match, Table, print, dump, delay} from './utils/init'
 import {TenantSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

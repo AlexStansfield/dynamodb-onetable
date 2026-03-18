@@ -15,22 +15,6 @@ import {Metrics} from './Metrics.js'
 import {OneTableArgError, OneTableError} from './Error.js'
 
 /*
-    AWS V2 DocumentClient methods
- */
-const DocumentClientMethods = {
-    delete: 'delete',
-    get: 'get',
-    find: 'query',
-    put: 'put',
-    scan: 'scan',
-    update: 'update',
-    batchGet: 'batchGet',
-    batchWrite: 'batchWrite',
-    transactGet: 'transactGet',
-    transactWrite: 'transactWrite',
-}
-
-/*
     Safety string required on API to delete a table
 */
 const ConfirmRemoveTable = 'DeleteTableForever'
@@ -116,12 +100,11 @@ export class Table {
 
     setClient(client) {
         if (client.send && !client.V3) {
-            //  V3 SDK and not yet wrapped by Dynamo
+            //  Not yet wrapped by Dynamo
             client = new Dynamo({client})
         }
         this.client = client
-        this.V3 = client.V3
-        this.service = this.V3 ? this.client : this.client.service
+        this.service = this.client
     }
 
     setParams(params) {
@@ -332,11 +315,7 @@ export class Table {
         let result
 
         this.log.trace(`OneTable createTable for "${this.name}"`, {def})
-        if (this.V3) {
-            result = await this.service.createTable(def)
-        } else {
-            result = await this.service.createTable(def).promise()
-        }
+        result = await this.service.createTable(def)
 
         /*
             Wait for table to become active. Must do if setting a TTL attribute
@@ -367,11 +346,7 @@ export class Table {
                 TableName: this.name,
                 TimeToLiveSpecification: params.TimeToLiveSpecification,
             }
-            if (this.V3) {
-                await this.service.updateTimeToLive(def)
-            } else {
-                await this.service.updateTimeToLive(def).promise()
-            }
+            await this.service.updateTimeToLive(def)
         }
         return result
     }
@@ -392,11 +367,7 @@ export class Table {
     async deleteTable(confirmation) {
         if (confirmation == ConfirmRemoveTable) {
             this.log.trace(`OneTable deleteTable for "${this.name}"`)
-            if (this.V3) {
-                await this.service.deleteTable({TableName: this.name})
-            } else {
-                await this.service.deleteTable({TableName: this.name}).promise()
-            }
+            await this.service.deleteTable({TableName: this.name})
         } else {
             throw new OneTableArgError(`Missing required confirmation "${ConfirmRemoveTable}"`)
         }
@@ -477,29 +448,17 @@ export class Table {
                 TableName: params.TableName,
                 TimeToLiveSpecification: params.TimeToLiveSpecification,
             }
-            if (this.V3) {
-                await this.service.updateTimeToLive(def)
-            } else {
-                await this.service.updateTimeToLive(def).promise()
-            }
+            await this.service.updateTimeToLive(def)
         }
         this.log.trace(`OneTable updateTable for "${this.name}"`, {def})
-        if (this.V3) {
-            return await this.service.updateTable(def)
-        } else {
-            return await this.service.updateTable(def).promise()
-        }
+        return await this.service.updateTable(def)
     }
 
     /*
         Return the raw AWS table description
     */
     async describeTable() {
-        if (this.V3) {
-            return await this.service.describeTable({TableName: this.name})
-        } else {
-            return await this.service.describeTable({TableName: this.name}).promise()
-        }
+        return await this.service.describeTable({TableName: this.name})
     }
 
     /*
@@ -514,12 +473,7 @@ export class Table {
         Return a list of tables in the AWS region described by the Table instance
     */
     async listTables() {
-        let results
-        if (this.V3) {
-            results = await this.service.listTables({})
-        } else {
-            results = await this.service.listTables({}).promise()
-        }
+        let results = await this.service.listTables({})
         return results.TableNames
     }
 
@@ -642,11 +596,7 @@ export class Table {
                 cmd.ReturnItemCollectionMetrics = 'SIZE'
             }
             this.log[params.log ? 'info' : 'trace'](`OneTable "${op}" "${model}"`, {trace})
-            if (this.V3) {
-                result = await client[op](cmd)
-            } else {
-                result = await client[DocumentClientMethods[op]](cmd).promise()
-            }
+            result = await client[op](cmd)
         } catch (err) {
             //  V3 stores the error in 'name' (Ugh!)
             let code = err.code || err.name
@@ -915,16 +865,12 @@ export class Table {
         // convert each of the get requests into a single RequestItem with unique Keys
         const requestItems = Object.keys(groupedByTableName).reduce((requestItems, tableName) => {
             // batch get does not support duplicate Keys, so we need to make them unique
-            // it's complex because we have the unmarshalled values on the Keys when it's V3
             const allKeys = groupedByTableName[tableName].map((each) => each.Key)
             const uniqueKeys = allKeys.filter((key1, index1, self) => {
                 const index2 = self.findIndex((key2) => {
                     return Object.keys(key2).every((prop) => {
-                        if (this.V3) {
-                            const type = Object.keys(key1[prop])[0] // { S: "XX" } => type is S
-                            return key2[prop][type] === key1[prop][type]
-                        }
-                        return key2[prop] === key1[prop]
+                        const type = Object.keys(key1[prop])[0] // { S: "XX" } => type is S
+                        return key2[prop][type] === key1[prop][type]
                     })
                 })
                 return index2 === index1
@@ -940,22 +886,17 @@ export class Table {
         return commands.map((command, index) => {
             const {model, params} = expressions[index]
 
-            // each key is { pk: { S: "XX" } } when V3 or { pk: "XX" } when V2
-            // on map function, key will be pk and unmarshalled will be { S: "XX" }, OR "XXX"
+            // each key is { pk: { S: "XX" } } in marshalled format
             const criteria = Object.entries(command.Key).map(([key, unmarshalled]) => {
-                if (this.V3) {
-                    const type = Object.keys(unmarshalled)[0] // the type will be S
-                    return [[key, type], unmarshalled[type]] // return [[pk, S], "XX"]
-                }
-                return [[key], unmarshalled]
+                const type = Object.keys(unmarshalled)[0] // the type will be S
+                return [[key, type], unmarshalled[type]] // return [[pk, S], "XX"]
             })
 
             // finds the matching object in the unmarshalled Responses array with criteria Key above
             const findByKeyUnmarshalled = (items = []) =>
                 items.find((item) => {
                     return criteria.every(([[prop, type], value]) => {
-                        if (type) return item[prop][type] === value // if it has a type it means it is V3
-                        return item[prop] === value
+                        return item[prop][type] === value
                     })
                 })
 
@@ -1060,23 +1001,13 @@ export class Table {
     */
     marshall(item, params) {
         let client = params.client || this.client
-        if (client.V3) {
-            let options = client.params.marshall
-            if (Array.isArray(item)) {
-                for (let i = 0; i < item.length; i++) {
-                    item[i] = client.marshall(item[i], options)
-                }
-            } else {
-                item = client.marshall(item, options)
+        let options = client.params.marshall
+        if (Array.isArray(item)) {
+            for (let i = 0; i < item.length; i++) {
+                item[i] = client.marshall(item[i], options)
             }
         } else {
-            if (Array.isArray(item)) {
-                for (let i = 0; i < item.length; i++) {
-                    item = this.marshallv2(item, params)
-                }
-            } else {
-                item = this.marshallv2(item, params)
-            }
+            item = client.marshall(item, options)
         }
         return item
     }
@@ -1085,53 +1016,14 @@ export class Table {
         Marshall data out of DynamoDB format
     */
     unmarshall(item, params) {
-        if (this.V3) {
-            let client = params.client ? params.client : this.client
-            let options = client.params.unmarshall
-            if (Array.isArray(item)) {
-                for (let i = 0; i < item.length; i++) {
-                    item[i] = client.unmarshall(item[i], options)
-                }
-            } else {
-                item = client.unmarshall(item, options)
+        let client = params.client ? params.client : this.client
+        let options = client.params.unmarshall
+        if (Array.isArray(item)) {
+            for (let i = 0; i < item.length; i++) {
+                item[i] = client.unmarshall(item[i], options)
             }
         } else {
-            if (Array.isArray(item)) {
-                for (let i = 0; i < item.length; i++) {
-                    item[i] = this.unmarshallv2(item[i])
-                }
-            } else {
-                item = this.unmarshallv2(item)
-            }
-        }
-        return item
-    }
-
-    marshallv2(item, params) {
-        let client = params.client ? params.client : this.client
-        for (let [key, value] of Object.entries(item)) {
-            if (value instanceof Set) {
-                item[key] = client.createSet(Array.from(value))
-            }
-        }
-        return item
-    }
-
-    unmarshallv2(item) {
-        for (let [key, value] of Object.entries(item)) {
-            if (
-                value != null &&
-                typeof value == 'object' &&
-                value.wrapperName == 'Set' &&
-                Array.isArray(value.values)
-            ) {
-                let list = value.values
-                if (value.type == 'Binary') {
-                    //  Match AWS SDK V3 behavior
-                    list = list.map((v) => new Uint8Array(v))
-                }
-                item[key] = new Set(list)
-            }
+            item = client.unmarshall(item, options)
         }
         return item
     }

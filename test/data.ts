@@ -1,29 +1,14 @@
 /*
     data.ts - Test various data types
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {DataTypesSchema} from './schemas'
-
-//  V2
-import DynamoDB from 'aws-sdk/clients/dynamodb'
 
 // jest.setTimeout(7200 * 1000)
 
-const PORT = parseInt(process?.env?.DYNAMODB_PORT || '4567')
-
-const v2Client = new DynamoDB.DocumentClient({
-    endpoint: `http://localhost:${PORT}`,
-    region: 'local',
-    credentials: new AWS.Credentials({
-        accessKeyId: 'test',
-        secretAccessKey: 'test',
-    }),
-})
-
 const table = new Table({
     name: 'DataTestTable',
-    client: v2Client,
-    // client: Client,
+    client: Client,
     partial: false,
     schema: DataTypesSchema,
     logger: true,

@@ -1,7 +1,7 @@
 /*
     context.ts - Test context APIs
  */
-import {AWS, Client, Match, Table, print, dump} from './utils/init'
+import {Client, Match, Table, print, dump} from './utils/init'
 import {TenantSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

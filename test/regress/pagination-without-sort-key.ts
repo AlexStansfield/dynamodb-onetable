@@ -1,7 +1,7 @@
 /*
     pagination-without-sort-key.ts - Test pagination without a primary sort key
  */
-import {AWS, Client, Entity, Match, Table, print, dump, delay} from '../utils/init'
+import {Client, Entity, Match, Table, print, dump, delay} from '../utils/init'
 
 // jest.setTimeout(7200 * 1000)
 

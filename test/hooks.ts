@@ -1,7 +1,7 @@
 /*
     hooks.ts - Test table and model callback hooks
  */
-import {AWS, Client, Entity, Match, Model, Table, print, dump, delay} from './utils/init'
+import {Client, Entity, Match, Model, Table, print, dump, delay} from './utils/init'
 
 // jest.setTimeout(7200 * 1000)
 

@@ -3,7 +3,7 @@
  */
 
 import {DefaultSchema} from './schemas'
-import {Client, isV2, isV3, Table} from './utils/init'
+import {Client, Table} from './utils/init'
 
 // jest.setTimeout(7200 * 1000)
 

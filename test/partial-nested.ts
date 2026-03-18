@@ -1,7 +1,7 @@
 /*
     partial-nested.ts - Basic create / get
  */
-import {AWS, Client, Entity, Match, Model, Table, print, dump, delay} from './utils/init'
+import {Client, Entity, Match, Model, Table, print, dump, delay} from './utils/init'
 import {OneSchema} from '../src/index.js'
 
 // jest.setTimeout(7200 * 1000)

@@ -1,7 +1,7 @@
 /*
     low-level-query-with-gsi.ts - Regression scenario
  */
-import {AWS, Client, Match, Table, print, dump, delay} from '../utils/init'
+import {Client, Match, Table, print, dump, delay} from '../utils/init'
 
 // jest.setTimeout(7200 * 1000)
 

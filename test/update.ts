@@ -1,7 +1,7 @@
 /*
     update.ts - Basic updates
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {DefaultSchema} from './schemas'
 
 // jest.setTimeout(7200 * 1000)

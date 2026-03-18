@@ -29,11 +29,7 @@
         "prepare": "npm run build",
         "_prepublishOnly": "npm test && npm run lint",
         "test": "jest",
-        "test:v2": "DDB_CLIENT_VERSION=v2 jest",
-        "test:v3": "DDB_CLIENT_VERSION=v3 jest",
-        "test-cov": "jest --coverage",
-        "test-cov:v2": "npm run test:v2 -- --coverage",
-        "test-cov:v3": "npm run test:v3 -- --coverage"
+        "test-cov": "jest --coverage"
     },
     "repository": {
         "type": "git",
@@ -52,7 +48,6 @@
         "@types/aws-lambda": "^8.10.146",
         "@types/jest": "^29.5.14",
         "@types/node": "^22.10.2",
-        "aws-sdk": "^2.1692.0",
         "dataloader": "^2.2.3",
         "dynamo-db-local": "^7.0.0",
         "eslint": "^9.17.0",

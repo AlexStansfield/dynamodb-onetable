@@ -1,7 +1,7 @@
 /*
     find-and-scan.ts - Basic find and scan options
  */
-import {AWS, Client, Match, Table, print, dump, delay} from './utils/init'
+import {Client, Match, Table, print, dump, delay} from './utils/init'
 import {DefaultSchema} from './schemas'
 
 const table = new Table({
